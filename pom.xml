@@ -52,7 +52,7 @@
 		<jackson-annotations.version>[2.11.0, 2.23]</jackson-annotations.version>
 		<jackson.version>[2.11.0, 2.23.0]</jackson.version>
 		<javassist.version>[3.13.0-GA, 3.33.0-GA]</javassist.version>
-		<kryo.version>[5.0.0, 5.6.2]</kryo.version>
+		<kryo.version>[5.0.0, 5.7.1]</kryo.version>
 		<teavm.version>0.14.1</teavm.version>
 		<project.build.outputTimestamp>2026-09-30T17:59:43Z</project.build.outputTimestamp>
 	</properties>
