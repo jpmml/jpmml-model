@@ -91,11 +91,6 @@ public class PMMLPlugin extends ComplexPlugin {
 
 		JCodeModel codeModel = model.codeModel;
 
-		JClass measureClass = codeModel.ref("org.dmg.pmml.Measure");
-		JClass nodeClass = codeModel.ref("org.dmg.pmml.tree.Node");
-		JClass pmmlObjectClass = codeModel.ref("org.dmg.pmml.PMMLObject");
-		JClass scoreDistributionClass = codeModel.ref("org.dmg.pmml.ScoreDistribution");
-
 		Comparator<CPropertyInfo> comparator = new Comparator<CPropertyInfo>(){
 
 			@Override
@@ -192,18 +187,6 @@ public class PMMLPlugin extends ComplexPlugin {
 				// Collection of values
 				if(propertyInfo.isCollection()){
 
-					if((classInfo.shortName).equals("ComplexNode") && (privateName).equals("node")){
-						propertyInfo.baseType = nodeClass;
-					} else
-
-					if(((classInfo.shortName).equals("ComplexNode") || (classInfo.shortName).equals("RuleSet") || (classInfo.shortName).equals("SimpleRule")) && (privateName).equals("scoreDistribution")){
-						propertyInfo.baseType = scoreDistributionClass;
-					} else
-
-					if((classInfo.shortName).equals("VectorFields") && (privateName).equals("fieldRefOrCategoricalPredictor")){
-						propertyInfo.baseType = pmmlObjectClass;
-					} // End if
-
 					if((privateName).contains("And") || (privateName).contains("Or") || (privateName).equalsIgnoreCase("content")){
 						propertyInfo.setName(true, "Content");
 						propertyInfo.setName(false, "content");
@@ -234,17 +217,9 @@ public class PMMLPlugin extends ComplexPlugin {
 
 				// Simple value
 				{
-					if((classInfo.shortName).equals("ComparisonMeasure") && (privateName).equals("measure")){
-						propertyInfo.baseType = measureClass;
-					} else
-
 					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("missingValueStrategy")){
 						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.tree.TreeModel.MissingValueStrategy");
 						propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
-					} else
-
-					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("node")){
-						propertyInfo.baseType = nodeClass;
 					} else
 
 					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("noTrueChildStrategy")){
@@ -268,10 +243,6 @@ public class PMMLPlugin extends ComplexPlugin {
 					if((classInfo.shortName).equals("Regression") && (privateName).equals("normalizationMethod")){
 						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.regression.RegressionModel.NormalizationMethod");
 						propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
-					} else
-
-					if((classInfo.shortName).equals("TreeModel") && (privateName).equals("node")){
-						propertyInfo.baseType = nodeClass;
 					} // End if
 
 					if((privateName).equals("functionName")){
@@ -494,22 +465,25 @@ public class PMMLPlugin extends ComplexPlugin {
 
 				List<JAnnotationUse> fieldVarAnnotations = CodeModelUtil.getAnnotations(fieldVar);
 
-				// XXX
-				if(("node").equals(name) || ("nodes").equals(name) || ("scoreDistributions").equals(name)){
-					JAnnotationUse xmlElement = CodeModelUtil.findAnnotation(fieldVarAnnotations, XmlElement.class);
+				if(propertyInfo instanceof CElementPropertyInfo){
+					CElementPropertyInfo elementPropertyInfo = (CElementPropertyInfo)propertyInfo;
 
-					fieldVarAnnotations.remove(xmlElement);
+					if(OutlineUtil.hasGeneralizedType(elementPropertyInfo)){
+						JAnnotationUse xmlElement = CodeModelUtil.findAnnotation(fieldVarAnnotations, XmlElement.class);
 
-					JAnnotationUse xmlElements = fieldVar.annotate(XmlElements.class);
+						fieldVarAnnotations.remove(xmlElement);
 
-					JAnnotationArrayMember valueArray = xmlElements.paramArray("value");
+						JAnnotationUse xmlElements = fieldVar.annotate(XmlElements.class);
 
-					JAnnotationUse valueXmlElement = valueArray.annotate(XmlElement.class);
+						JAnnotationArrayMember valueArray = xmlElements.paramArray("value");
 
-					addValues(valueXmlElement, xmlElement.getAnnotationMembers());
+						JAnnotationUse valueXmlElement = valueArray.annotate(XmlElement.class);
 
-					fieldVarAnnotations.remove(xmlElements);
-					fieldVarAnnotations.add(0, xmlElements);
+						addValues(valueXmlElement, xmlElement.getAnnotationMembers());
+
+						fieldVarAnnotations.remove(xmlElements);
+						fieldVarAnnotations.add(0, xmlElements);
+					}
 				} // End if
 
 				if(CodeModelUtil.hasAnnotation(fieldVarAnnotations, XmlValue.class)){
@@ -786,7 +760,7 @@ public class PMMLPlugin extends ComplexPlugin {
 			case "TriangularDistribution":
 			case "UniformDistribution":
 				return name + "ForBN";
-			// support_vector_machne
+			// support_vector_machine
 			case "LinearKernel":
 			case "PolynomialKernel":
 			case "RadialBasisKernel":

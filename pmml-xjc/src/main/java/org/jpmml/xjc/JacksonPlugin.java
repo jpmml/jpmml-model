@@ -102,36 +102,6 @@ public class JacksonPlugin extends Plugin {
 
 					List<CTypeRef> types = elementPropertyInfo.getTypes();
 
-					// XXX
-					if(("node").equals(propertyName) || ("nodes").equals(propertyName)){
-						JAnnotationUse jsonProperty = fieldVar.annotate(JsonProperty.class)
-							.param("value", "Node");
-
-						JClass complexNodeClass = codeModel.ref("org.dmg.pmml.tree.ComplexNode");
-
-						JAnnotationUse jsonTypeInfo = fieldVar.annotate(JsonTypeInfo.class)
-							.param("use", JsonTypeInfo.Id.NONE)
-							.param("defaultImpl", JExpr.dotclass(complexNodeClass));
-
-						JAnnotationUse jsonDeserialize = fieldVar.annotate(JsonDeserialize.class)
-							.param(("node").equals(propertyName) ? "as" : "contentAs", JExpr.dotclass(complexNodeClass));
-					} else
-
-					// XXX
-					if(("scoreDistributions").equals(propertyName)){
-						JAnnotationUse jsonProperty = fieldVar.annotate(JsonProperty.class)
-							.param("value", "ScoreDistribution");
-
-						JClass complexScoreDistributionClass = codeModel.ref("org.dmg.pmml.ComplexScoreDistribution");
-
-						JAnnotationUse jsonTypeInfo = fieldVar.annotate(JsonTypeInfo.class)
-							.param("use", JsonTypeInfo.Id.NONE)
-							.param("defaultImpl", JExpr.dotclass(complexScoreDistributionClass));
-
-						JAnnotationUse jsonDeserialize = fieldVar.annotate(JsonDeserialize.class)
-							.param("contentAs", JExpr.dotclass(complexScoreDistributionClass));
-					} else
-
 					if(types.size() == 1){
 						CTypeRef type = types.get(0);
 
@@ -139,6 +109,19 @@ public class JacksonPlugin extends Plugin {
 
 						JAnnotationUse jsonProperty = fieldVar.annotate(JsonProperty.class)
 							.param("value", xmlName.getLocalPart());
+
+						if(OutlineUtil.hasGeneralizedType(elementPropertyInfo)){
+							CClassInfo classInfo = (CClassInfo)type.getTarget();
+
+							JClass clazz = codeModel.ref(classInfo.fullName());
+
+							JAnnotationUse jsonTypeInfo = fieldVar.annotate(JsonTypeInfo.class)
+								.param("use", JsonTypeInfo.Id.NONE)
+								.param("defaultImpl", JExpr.dotclass(clazz));
+
+							JAnnotationUse jsonDeserialize = fieldVar.annotate(JsonDeserialize.class)
+								.param(elementPropertyInfo.isCollection() ? "contentAs" : "as", JExpr.dotclass(clazz));
+						}
 					} else
 
 					if(types.size() > 1){

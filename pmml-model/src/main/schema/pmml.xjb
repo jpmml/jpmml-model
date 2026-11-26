@@ -673,7 +673,9 @@ Copyright (c) 2014 Villu Ruusmann
 		<jaxb:bindings node="//xsd:element[@name='ComparisonMeasure']/xsd:complexType/xsd:sequence/xsd:choice">
 			<jaxb:property
 				name="measure"
-			/>
+			>
+				<jaxb:baseType name="org.dmg.pmml.Measure"/>
+			</jaxb:property>
 		</jaxb:bindings>
 
 		<jaxb:bindings node="//xsd:element[@name='ComparisonMeasure']/xsd:complexType/xsd:attribute[@name='kind']/xsd:simpleType">
@@ -900,6 +902,12 @@ Copyright (c) 2014 Villu Ruusmann
 
 		<jaxb:bindings node="//xsd:element[@name='DecisionTree']/xsd:complexType/xsd:sequence/xsd:element[@ref='ModelStats']">
 			<annox:annotateProperty>org.jpmml.model.annotations.Added(value = org.dmg.pmml.Version.PMML_4_0, removable = true)</annox:annotateProperty>
+		</jaxb:bindings>
+
+		<jaxb:bindings node="//xsd:element[@name='DecisionTree']/xsd:complexType/xsd:sequence/xsd:element[@ref='Node']">
+			<jaxb:property>
+				<jaxb:baseType name="org.dmg.pmml.tree.Node"/>
+			</jaxb:property>
 		</jaxb:bindings>
 
 		<jaxb:bindings node="//xsd:element[@name='DecisionTree']/xsd:complexType/xsd:sequence/xsd:element[@ref='Output']">
@@ -2040,6 +2048,12 @@ Copyright (c) 2014 Villu Ruusmann
 			<annox:annotateProperty>org.jpmml.model.annotations.ValueConstructorParameter</annox:annotateProperty>
 		</jaxb:bindings>
 
+		<jaxb:bindings node="//xsd:element[@name='Node']/xsd:complexType/xsd:sequence/xsd:choice/xsd:sequence/xsd:element[@ref='Node']">
+			<jaxb:property>
+				<jaxb:baseType name="org.dmg.pmml.tree.Node"/>
+			</jaxb:property>
+		</jaxb:bindings>
+
 		<jaxb:bindings node="//xsd:element[@name='Node']/xsd:complexType/xsd:sequence/xsd:choice/xsd:sequence/xsd:element[@ref='Partition']">
 			<annox:annotateProperty>org.jpmml.model.annotations.Added(org.dmg.pmml.Version.PMML_3_2)</annox:annotateProperty>
 		</jaxb:bindings>
@@ -2873,6 +2887,12 @@ Copyright (c) 2014 Villu Ruusmann
 			<annox:annotateProperty>org.jpmml.model.annotations.NullSafeGetter</annox:annotateProperty>
 		</jaxb:bindings>
 
+		<jaxb:bindings node="//xsd:element[@name='RuleSet']/xsd:complexType/xsd:sequence/xsd:element[@ref='ScoreDistribution']">
+			<jaxb:property>
+				<jaxb:baseType name="org.dmg.pmml.ScoreDistribution"/>
+			</jaxb:property>
+		</jaxb:bindings>
+
 		<jaxb:bindings node="//xsd:element[@name='RuleSetModel']/xsd:complexType">
 			<inheritance:extends>org.dmg.pmml.Model</inheritance:extends>
 			<jpmml-model:subpackage
@@ -3264,6 +3284,12 @@ Copyright (c) 2014 Villu Ruusmann
 			<jpmml-model:subpackage
 				name="rule_set"
 			/>
+		</jaxb:bindings>
+
+		<jaxb:bindings node="//xsd:element[@name='SimpleRule']/xsd:complexType/xsd:sequence/xsd:element[@ref='ScoreDistribution']">
+			<jaxb:property>
+				<jaxb:baseType name="org.dmg.pmml.ScoreDistribution"/>
+			</jaxb:property>
 		</jaxb:bindings>
 
 		<jaxb:bindings node="//xsd:element[@name='SimpleSetPredicate']/xsd:complexType">
@@ -3971,6 +3997,12 @@ Copyright (c) 2014 Villu Ruusmann
 			<annox:annotateProperty>org.jpmml.model.annotations.Added(value = org.dmg.pmml.Version.PMML_4_0, removable = true)</annox:annotateProperty>
 		</jaxb:bindings>
 
+		<jaxb:bindings node="//xsd:element[@name='TreeModel']/xsd:complexType/xsd:sequence/xsd:element[@ref='Node']">
+			<jaxb:property>
+				<jaxb:baseType name="org.dmg.pmml.tree.Node"/>
+			</jaxb:property>
+		</jaxb:bindings>
+
 		<jaxb:bindings node="//xsd:element[@name='Trend_ExpoSmooth']/xsd:complexType">
 			<annox:annotateClass>org.jpmml.model.annotations.Added(org.dmg.pmml.Version.PMML_4_0)</annox:annotateClass>
 			<inheritance:implements>org.dmg.pmml.HasRequiredArray&lt;TrendExpoSmooth&gt;</inheritance:implements>
@@ -4140,6 +4172,12 @@ Copyright (c) 2014 Villu Ruusmann
 
 		<jaxb:bindings node="//xsd:element[@name='VectorFields']/xsd:complexType/xsd:attribute[@name='numberOfFields']">
 			<annox:annotateProperty>org.jpmml.model.annotations.CollectionSize("content")</annox:annotateProperty>
+		</jaxb:bindings>
+
+		<jaxb:bindings node="//xsd:element[@name='VectorFields']/xsd:complexType/xsd:sequence/xsd:choice">
+			<jaxb:property>
+				<jaxb:baseType name="org.dmg.pmml.PMMLObject"/>
+			</jaxb:property>
 		</jaxb:bindings>
 
 		<jaxb:bindings node="//xsd:element[@name='VectorInstance']/xsd:complexType">
