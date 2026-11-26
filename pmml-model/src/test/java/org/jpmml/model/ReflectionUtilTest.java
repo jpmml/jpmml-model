@@ -86,6 +86,7 @@ public class ReflectionUtilTest {
 
 		assertEquals(leftHash, rightHash);
 		assertTrue(ReflectionUtil.equals(left, right));
+		assertEquals(ReflectionUtil.hashCode(leftValues), ReflectionUtil.hashCode(rightValues));
 		assertTrue(ReflectionUtil.equals(leftValues, rightValues));
 
 		// Double != Integer

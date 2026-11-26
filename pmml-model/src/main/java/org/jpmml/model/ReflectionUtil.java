@@ -101,14 +101,25 @@ public class ReflectionUtil {
 			if(value instanceof List){
 				List<?> values = (List<?>)value;
 
-				for(int i = 0, max = values.size(); i < max; i++){
-					result += (31 * result) + hashCode(values.get(i));
-				}
+				result += (31 * result) + hashCode(values);
 			} else
 
 			{
 				result += (31 * result) + hashCode(value);
 			}
+		}
+
+		return result;
+	}
+
+	static
+	public int hashCode(List<?> values){
+		int result = 0;
+
+		for(int i = 0, max = values.size(); i < max; i++){
+			Object value = values.get(i);
+
+			result += (31 * result) + hashCode(value);
 		}
 
 		return result;
