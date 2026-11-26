@@ -182,21 +182,7 @@ public class ReflectionUtil {
 				List<?> leftValues = (List<?>)leftValue;
 				List<?> rightValues = (List<?>)rightValue;
 
-				if(leftValues.size() == rightValues.size()){
-					equals = true;
-
-					for(int i = 0, max = leftValues.size(); i < max; i++){
-						equals &= equals(leftValues.get(i), rightValues.get(i));
-
-						if(!equals){
-							break;
-						}
-					}
-				} else
-
-				{
-					equals = false;
-				}
+				equals = equals(leftValues, rightValues);
 			} else
 
 			{
@@ -204,6 +190,25 @@ public class ReflectionUtil {
 			} // End if
 
 			if(!equals){
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	static
+	public boolean equals(List<?> left, List<?> right){
+
+		if(left.size() != right.size()){
+			return false;
+		}
+
+		for(int i = 0, max = left.size(); i < max; i++){
+			Object leftValue = left.get(i);
+			Object rightValue = right.get(i);
+
+			if(!equals(leftValue, rightValue)){
 				return false;
 			}
 		}
