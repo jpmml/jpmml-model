@@ -29,7 +29,7 @@ public class NodeFilterer extends AbstractVisitor {
 	public VisitorAction visit(DecisionTree decisionTree){
 		decisionTree.setNode(filter(decisionTree.getNode()));
 
-		return super.visit(decisionTree.getNode());
+		return super.visit(decisionTree);
 	}
 
 	@Override
