@@ -57,7 +57,7 @@ public class ExportFilter extends PMMLFilter {
 				}
 			} // End if
 
-			if(target.compareTo(Version.PMML_4_3) <= 0){
+			if(target.compareTo(Version.PMML_4_4) <= 0){
 				String function = getAttribute(attributes, "function");
 
 				Version functionVersion = VersionUtil.getVersion(function);
