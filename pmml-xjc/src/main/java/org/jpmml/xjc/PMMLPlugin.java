@@ -412,7 +412,7 @@ public class PMMLPlugin extends ComplexPlugin {
 
 					switch(classAndValue[0]){
 						case "org.jpmml.model.annotations.NullSafeGetter":
-							required |= true;
+							required = true;
 							break;
 						default:
 							break;
@@ -687,9 +687,7 @@ public class PMMLPlugin extends ComplexPlugin {
 			toStringMethod.body()._return(JExpr.invoke(valueMethod));
 		}
 
-		if(model.serialVersionUID != null){
-			model.serialVersionUID = null;
-		}
+		model.serialVersionUID = null;
 
 		return true;
 	}

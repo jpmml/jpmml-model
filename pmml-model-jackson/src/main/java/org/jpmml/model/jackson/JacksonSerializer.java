@@ -22,7 +22,7 @@ public class JacksonSerializer implements TextSerializer {
 
 	private ObjectMapper objectMapper = null;
 
-	private Class<? extends PMMLObject> rootType;
+	private Class<? extends PMMLObject> rootType = null;
 
 
 	public JacksonSerializer(){
