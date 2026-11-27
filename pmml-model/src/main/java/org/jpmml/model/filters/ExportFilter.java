@@ -69,6 +69,23 @@ public class ExportFilter extends PMMLFilter {
 
 		if(Objects.equals("MiningField", localName)){
 
+			if(target.compareTo(Version.PMML_4_1) <= 0){
+				String usageType = getAttribute(attributes, "usageType");
+
+				if(usageType != null){
+
+					switch(usageType){
+						case "target":
+							{
+								attributes = setAttribute(attributes, "usageType", "predicted");
+							}
+							break;
+						default:
+							break;
+					}
+				}
+			} // End if
+
 			if(target.compareTo(Version.PMML_4_3) <= 0){
 				String missingValueTreatment = getAttribute(attributes, "missingValueTreatment");
 				String invalidValueTreatment = getAttribute(attributes, "invalidValueTreatment");
