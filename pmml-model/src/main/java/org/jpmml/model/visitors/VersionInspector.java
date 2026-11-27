@@ -34,17 +34,17 @@ import org.jpmml.model.annotations.Required;
 abstract
 public class VersionInspector extends AbstractVisitor {
 
-	abstract
-	public void handleAdded(PMMLObject object, AnnotatedElement element, Added added);
+	public void handleAdded(PMMLObject object, AnnotatedElement element, Added added){
+	}
 
-	abstract
-	public void handleRemoved(PMMLObject object, AnnotatedElement element, Removed removed);
+	public void handleRemoved(PMMLObject object, AnnotatedElement element, Removed removed){
+	}
 
-	abstract
-	public void handleOptional(PMMLObject object, AnnotatedElement element, Optional optional);
+	public void handleOptional(PMMLObject object, AnnotatedElement element, Optional optional){
+	}
 
-	abstract
-	public void handleRequired(PMMLObject object, AnnotatedElement element, Required required);
+	public void handleRequired(PMMLObject object, AnnotatedElement element, Required required){
+	}
 
 	@Override
 	public VisitorAction visit(PMMLObject object){
@@ -161,6 +161,26 @@ public class VersionInspector extends AbstractVisitor {
 		}
 
 		return (value == null);
+	}
+
+	static
+	protected void nullifyAdded(PMMLObject object, AnnotatedElement element, Added added){
+
+		if(element instanceof Class){
+			// Ignored
+		} else
+
+		if(element instanceof Field){
+			Field field = (Field)element;
+
+			if(added.removable()){
+				ReflectionUtil.setFieldValue(field, object, null);
+			}
+		} else
+
+		{
+			throw new IllegalArgumentException();
+		}
 	}
 
 	static
