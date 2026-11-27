@@ -77,7 +77,7 @@ public class VersionDowngrader extends VersionInspector {
 
 		switch(usageType){
 			case TARGET:
-				if(this.version.compareTo(Version.PMML_4_2) < 0){
+				if(this.version.compareTo(Version.PMML_4_1) <= 0){
 					miningField.setUsageType(MiningField.UsageType.PREDICTED);
 				}
 				break;
