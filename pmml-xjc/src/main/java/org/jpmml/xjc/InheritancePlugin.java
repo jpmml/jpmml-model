@@ -147,22 +147,17 @@ public class InheritancePlugin extends ComplexPlugin {
 		return classRef;
 	}
 
-	@SuppressWarnings("deprecation")
 	static
 	private BIClass createBIClass(String name){
 
 		try {
 			Constructor<? extends BIClass> biClassConstructor = BIClass.class.getDeclaredConstructor();
-			if(!biClassConstructor.isAccessible()){
-				biClassConstructor.setAccessible(true);
-			}
+			CodeModelUtil.ensureAccessible(biClassConstructor);
 
 			BIClass biClass = biClassConstructor.newInstance();
 
 			Field refField = BIClass.class.getDeclaredField("ref");
-			if(!refField.isAccessible()){
-				refField.setAccessible(true);
-			}
+			CodeModelUtil.ensureAccessible(refField);
 
 			refField.set(biClass, name);
 

@@ -60,16 +60,13 @@ public class NoJavadocPlugin extends Plugin {
 		}
 	}
 
-	@SuppressWarnings("deprecation")
 	static
 	private void nullifyJavadoc(JDocCommentable commentable){
 		Class<?> clazz = commentable.getClass();
 
 		try {
 			Field jdocField = clazz.getDeclaredField("jdoc");
-			if(!jdocField.isAccessible()){
-				jdocField.setAccessible(true);
-			}
+			CodeModelUtil.ensureAccessible(jdocField);
 
 			jdocField.set(commentable, null);
 		} catch(ReflectiveOperationException roe){

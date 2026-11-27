@@ -730,9 +730,7 @@ public class PMMLPlugin extends ComplexPlugin {
 
 		try {
 			Field memberValuesField = JAnnotationUse.class.getDeclaredField("memberValues");
-			if(!memberValuesField.isAccessible()){
-				memberValuesField.setAccessible(true);
-			}
+			CodeModelUtil.ensureAccessible(memberValuesField);
 
 			return (Map)memberValuesField.get(annotation);
 		} catch(ReflectiveOperationException roe){
