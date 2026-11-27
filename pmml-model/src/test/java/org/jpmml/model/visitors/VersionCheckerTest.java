@@ -29,12 +29,14 @@ import org.dmg.pmml.Targets;
 import org.dmg.pmml.Version;
 import org.dmg.pmml.mining.MiningModel;
 import org.dmg.pmml.mining.Segmentation;
+import org.dmg.pmml.time_series.TrendExpoSmooth;
 import org.jpmml.model.MarkupException;
 import org.jpmml.model.MisplacedElementException;
 import org.jpmml.model.MisplacedElementListException;
 import org.jpmml.model.MissingAttributeException;
 import org.jpmml.model.MissingElementException;
 import org.jpmml.model.UnsupportedAttributeException;
+import org.jpmml.model.UnsupportedElementException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -152,6 +154,15 @@ public class VersionCheckerTest {
 		assertExceptions(miningModel, Version.PMML_4_2, exceptionClasses);
 		assertExceptions(miningModel, Version.PMML_4_1, exceptionClasses);
 		assertExceptions(miningModel, Version.PMML_4_0, exceptionClasses);
+	}
+
+	@Test
+	public void inspectTrendExpoSmooth(){
+		TrendExpoSmooth trendExpoSmooth = new TrendExpoSmooth()
+			.setSmoothedValue(0d);
+
+		assertExceptions(trendExpoSmooth, Version.PMML_4_1, Collections.emptySet());
+		assertExceptions(trendExpoSmooth, Version.PMML_4_0, Collections.singleton(UnsupportedElementException.class));
 	}
 
 	static

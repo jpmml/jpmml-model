@@ -9,14 +9,9 @@ import java.util.Objects;
 import org.dmg.pmml.Apply;
 import org.dmg.pmml.MiningField;
 import org.dmg.pmml.PMML;
-import org.dmg.pmml.PMMLAttributes;
 import org.dmg.pmml.PMMLObject;
-import org.dmg.pmml.TargetValue;
 import org.dmg.pmml.Version;
 import org.dmg.pmml.VisitorAction;
-import org.dmg.pmml.time_series.TrendExpoSmooth;
-import org.jpmml.model.UnsupportedAttributeException;
-import org.jpmml.model.UnsupportedElementException;
 import org.jpmml.model.annotations.Added;
 import org.jpmml.model.filters.ExportFilter;
 
@@ -25,6 +20,16 @@ import org.jpmml.model.filters.ExportFilter;
  * A Visitor that downgrades a class model object from the latest PMML schema version to some earlier one.
  * </p>
  *
+ * <p>
+ * The downgrade is only performed where semantic equivalence can be guaranteed.
+ * The resulting class model object can and should be checked against the target PMML schema version using {@link VersionChecker}.
+ * </p>
+ *
+ * <p>
+ * For the most complete version downgrade, serialize the class model object to XML through {@link ExportFilter}.
+ * </p>
+ *
+ * @see CheckingVersionDowngrader
  * @see ExportFilter
  */
 public class VersionDowngrader extends VersionInspector {
@@ -58,13 +63,11 @@ public class VersionDowngrader extends VersionInspector {
 			if(this.version.compareTo(Version.PMML_4_1) == 0){
 				Object mapMissingTo = apply.getMapMissingTo();
 
-				if(mapMissingTo != null){
-					throw new UnsupportedAttributeException(apply, PMMLAttributes.APPLY_DEFAULTVALUE, defaultValue);
+				if(mapMissingTo == null){
+					apply
+						.setDefaultValue(null)
+						.setMapMissingTo(defaultValue);
 				}
-
-				apply
-					.setDefaultValue(null)
-					.setMapMissingTo(defaultValue);
 			}
 		}
 
@@ -95,27 +98,7 @@ public class VersionDowngrader extends VersionInspector {
 		return super.visit(pmml);
 	}
 
-	@Override
-	public VisitorAction visit(TargetValue targetValue){
-		String displayValue = targetValue.getDisplayValue();
-
-		if(displayValue != null){
-
-			if(this.version.compareTo(Version.PMML_3_1) <= 0){
-				throw new UnsupportedAttributeException(targetValue, PMMLAttributes.TARGETVALUE_DISPLAYVALUE, displayValue);
-			}
-		}
-
-		return super.visit(targetValue);
-	}
-
-	@Override
-	public VisitorAction visit(TrendExpoSmooth trendExpoSmooth){
-
-		if(this.version.compareTo(Version.PMML_4_0) == 0){
-			throw new UnsupportedElementException(trendExpoSmooth);
-		}
-
-		return super.visit(trendExpoSmooth);
+	public Version getVersion(){
+		return this.version;
 	}
 }

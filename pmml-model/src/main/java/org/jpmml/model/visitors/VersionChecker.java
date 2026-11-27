@@ -11,6 +11,8 @@ import java.util.Objects;
 
 import org.dmg.pmml.PMMLObject;
 import org.dmg.pmml.Version;
+import org.dmg.pmml.VisitorAction;
+import org.dmg.pmml.time_series.TrendExpoSmooth;
 import org.jpmml.model.MarkupException;
 import org.jpmml.model.MisplacedAttributeException;
 import org.jpmml.model.MisplacedElementException;
@@ -140,6 +142,16 @@ public class VersionChecker extends VersionInspector implements Resettable {
 
 			reportMissing(object, field);
 		}
+	}
+
+	@Override
+	public VisitorAction visit(TrendExpoSmooth trendExpoSmooth){
+
+		if(this.version.compareTo(Version.PMML_4_0) == 0){
+			report(new UnsupportedElementException(trendExpoSmooth));
+		}
+
+		return super.visit(trendExpoSmooth);
 	}
 
 	protected void report(MarkupException exception){
