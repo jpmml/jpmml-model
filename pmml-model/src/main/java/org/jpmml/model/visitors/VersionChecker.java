@@ -46,7 +46,7 @@ public class VersionChecker extends VersionInspector implements Resettable {
 	public void handleAdded(PMMLObject object, AnnotatedElement element, Added added){
 		Version version = added.value();
 
-		if(version != null && version.compareTo(this.version) > 0){
+		if(version.compareTo(this.version) > 0){
 
 			if(element instanceof Field){
 				Field field = (Field)element;
@@ -124,27 +124,10 @@ public class VersionChecker extends VersionInspector implements Resettable {
 	public void handleOptional(PMMLObject object, AnnotatedElement element, Optional optional){
 		Version version = optional.value();
 
-		if(version != null && version.compareTo(this.version) > 0){
+		if(version.compareTo(this.version) > 0){
+			Field field = (Field)element;
 
-			if(element instanceof Field){
-				Field field = (Field)element;
-
-				if(isAttribute(field)){
-					report(new MissingAttributeException(object, field));
-				} else
-
-				if(isElement(field)){
-					report(new MissingElementException(object, field));
-				} else
-
-				{
-					throw new IllegalArgumentException();
-				}
-			} else
-
-			{
-				throw new IllegalArgumentException();
-			}
+			reportMissing(object, field);
 		}
 	}
 
@@ -152,27 +135,10 @@ public class VersionChecker extends VersionInspector implements Resettable {
 	public void handleRequired(PMMLObject object, AnnotatedElement element, Required required){
 		Version version = required.value();
 
-		if(version != null && version.compareTo(this.version) <= 0){
+		if(version.compareTo(this.version) <= 0){
+			Field field = (Field)element;
 
-			if(element instanceof Field){
-				Field field = (Field)element;
-
-				if(isAttribute(field)){
-					report(new MissingAttributeException(object, field));
-				} else
-
-				if(isElement(field)){
-					report(new MissingElementException(object, field));
-				} else
-
-				{
-					throw new IllegalArgumentException();
-				}
-			} else
-
-			{
-				throw new IllegalArgumentException();
-			}
+			reportMissing(object, field);
 		}
 	}
 
@@ -182,5 +148,20 @@ public class VersionChecker extends VersionInspector implements Resettable {
 
 	public List<MarkupException> getExceptions(){
 		return this.exceptions;
+	}
+
+	private void reportMissing(PMMLObject object, Field field){
+
+		if(isAttribute(field)){
+			report(new MissingAttributeException(object, field));
+		} else
+
+		if(isElement(field)){
+			report(new MissingElementException(object, field));
+		} else
+
+		{
+			throw new IllegalArgumentException();
+		}
 	}
 }
