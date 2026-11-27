@@ -134,14 +134,14 @@ public class VersionDowngraderTest {
 			.setValue(1)
 			.setDisplayValue("one");
 
-		targetValue = downgrade(targetValue, Version.PMML_4_0);
+		targetValue = downgrade(targetValue, Version.PMML_3_2);
 
 		assertEquals(1, targetValue.getValue());
 		assertEquals("one", targetValue.getDisplayValue());
 
-		TargetValue pmml40TargetValue = targetValue;
+		TargetValue pmml32TargetValue = targetValue;
 
-		assertThrows(UnsupportedAttributeException.class, () -> downgrade(pmml40TargetValue, Version.PMML_3_2));
+		assertThrows(UnsupportedAttributeException.class, () -> downgrade(pmml32TargetValue, Version.PMML_3_1));
 	}
 
 	@Test

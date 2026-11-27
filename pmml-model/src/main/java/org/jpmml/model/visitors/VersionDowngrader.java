@@ -101,7 +101,7 @@ public class VersionDowngrader extends VersionInspector {
 
 		if(displayValue != null){
 
-			if(this.version.compareTo(Version.PMML_3_2) <= 0){
+			if(this.version.compareTo(Version.PMML_3_1) <= 0){
 				throw new UnsupportedAttributeException(targetValue, PMMLAttributes.TARGETVALUE_DISPLAYVALUE, displayValue);
 			}
 		}
