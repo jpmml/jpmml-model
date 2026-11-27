@@ -38,13 +38,13 @@ public class HasActiveFieldsTest {
 
 		DerivedField derivedField = new DerivedField("float(x)", OpType.CONTINUOUS, DataType.FLOAT, new FieldRef("x"));
 
-		LocalTransformations localTranformations = new LocalTransformations()
+		LocalTransformations localTransformations = new LocalTransformations()
 			.addDerivedFields(derivedField);
 
 		Node root = new LeafNode(1d, new SimplePredicate(derivedField, SimplePredicate.Operator.IS_NOT_MISSING, null));
 
 		Model model = new TreeModel(MiningFunction.REGRESSION, miningSchema, root)
-			.setLocalTransformations(localTranformations);
+			.setLocalTransformations(localTransformations);
 
 		checkFields(Arrays.asList("float(x)", "x"), model);
 
