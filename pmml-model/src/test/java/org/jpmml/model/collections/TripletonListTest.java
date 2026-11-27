@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.ListIterator;
 
 import org.junit.jupiter.api.Test;
 
@@ -55,5 +56,18 @@ public class TripletonListTest extends AbstractFixedSizeListTest {
 		transform(list, string -> string.toUpperCase());
 
 		assertEquals(Arrays.asList("FIRST", "SECOND", "THIRD"), list);
+
+		ListIterator<String> it = list.listIterator(3);
+
+		assertFalse(it.hasNext());
+		assertTrue(it.hasPrevious());
+
+		assertThrows(IllegalStateException.class, () -> it.set("third"));
+
+		assertEquals("THIRD", it.previous());
+
+		it.set("third");
+
+		assertEquals(Arrays.asList("FIRST", "SECOND", "third"), list);
 	}
 }

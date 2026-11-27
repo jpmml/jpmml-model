@@ -57,22 +57,42 @@ public class PMMLOutputStream extends FilterOutputStream {
 			if(b == '>'){
 				String string = this.buffer.toString("UTF-8");
 
-				if(string.endsWith("?>")){
-					super.out.write(string.getBytes("UTF-8"));
+				int begin = string.indexOf('<');
+				if(begin < 0){
+					throw new IllegalStateException();
+				}
 
-					this.buffer.reset();
+				String markup = string.substring(begin);
+
+				if(markup.startsWith("<?")){
+
+					if(markup.endsWith("?>")){
+						drain(this.buffer, super.out);
+					}
 				} else
 
-				if(string.endsWith(">")){
-					string = string.replace(Version.PMML_4_4.getNamespaceURI(), this.version.getNamespaceURI());
+				if(markup.startsWith("<!--")){
 
-					super.out.write(string.getBytes("UTF-8"));
+					if(markup.endsWith("-->")){
+						drain(this.buffer, super.out);
+					}
+				} else
 
-					this.buffer = null;
+				if(markup.startsWith("<!")){
+
+					if(count(markup, '[') == count(markup, ']')){
+						drain(this.buffer, super.out);
+					}
 				} else
 
 				{
-					throw new IllegalStateException();
+					if(!isQuoted(markup)){
+						string = string.replace(Version.PMML_4_4.getNamespaceURI(), this.version.getNamespaceURI());
+
+						super.out.write(string.getBytes("UTF-8"));
+
+						this.buffer = null;
+					}
 				}
 			}
 		} else
@@ -83,17 +103,59 @@ public class PMMLOutputStream extends FilterOutputStream {
 	}
 
 	@Override
-	public void flush() throws IOException {
+	public void close() throws IOException {
 
 		if(this.buffer != null){
-			throw new IllegalStateException();
+			drain(this.buffer, super.out);
+
+			this.buffer = null;
 		}
 
-		super.flush();
+		super.close();
 	}
 
-	@Override
-	public void close() throws IOException {
-		super.close();
+	static
+	private void drain(ByteArrayOutputStream buffer, OutputStream os) throws IOException {
+		buffer.writeTo(os);
+
+		buffer.reset();
+	}
+
+	static
+	private int count(String string, char c){
+		int result = 0;
+
+		for(int i = 0; i < string.length(); i++){
+
+			if(string.charAt(i) == c){
+				result++;
+			}
+		}
+
+		return result;
+	}
+
+	static
+	private boolean isQuoted(String string){
+		char quote = 0;
+
+		for(int i = 0; i < string.length(); i++){
+			char c = string.charAt(i);
+
+			if(quote == 0){
+
+				if(c == '\"' || c == '\''){
+					quote = c;
+				}
+			} else
+
+			{
+				if(c == quote){
+					quote = 0;
+				}
+			}
+		}
+
+		return (quote != 0);
 	}
 }

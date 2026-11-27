@@ -86,29 +86,30 @@ public class ReflectionUtil {
 				continue;
 			}
 
-			Object value;
-
-			if(Objects.equals(List.class, fieldType)){
-				value = getFieldValue(field, object);
-			} else
-
-			{
-				value = getGetterMethodValue(getterMethod, object);
-			}
-
-			value = standardizeValue(value);
+			Object value = getStandardizedValue(field, getterMethod, object);
 
 			if(value instanceof List){
 				List<?> values = (List<?>)value;
 
-				for(int i = 0, max = values.size(); i < max; i++){
-					result += (31 * result) + hashCode(values.get(i));
-				}
+				result += (31 * result) + hashCode(values);
 			} else
 
 			{
 				result += (31 * result) + hashCode(value);
 			}
+		}
+
+		return result;
+	}
+
+	static
+	public int hashCode(List<?> values){
+		int result = 0;
+
+		for(int i = 0, max = values.size(); i < max; i++){
+			Object value = values.get(i);
+
+			result += (31 * result) + hashCode(value);
 		}
 
 		return result;
@@ -159,22 +160,8 @@ public class ReflectionUtil {
 				continue;
 			}
 
-			Object leftValue;
-			Object rightValue;
-
-			// Avoid getter access, which will initialize previously uninitialized fields with an empty ArrayList instance
-			if(Objects.equals(List.class, fieldType)){
-				leftValue = getFieldValue(field, left);
-				rightValue = getFieldValue(field, right);
-			} else
-
-			{
-				leftValue = getGetterMethodValue(getterMethod, left);
-				rightValue = getGetterMethodValue(getterMethod, right);
-			}
-
-			leftValue = standardizeValue(leftValue);
-			rightValue = standardizeValue(rightValue);
+			Object leftValue = getStandardizedValue(field, getterMethod, left);
+			Object rightValue = getStandardizedValue(field, getterMethod, right);
 
 			boolean equals;
 
@@ -182,21 +169,7 @@ public class ReflectionUtil {
 				List<?> leftValues = (List<?>)leftValue;
 				List<?> rightValues = (List<?>)rightValue;
 
-				if(leftValues.size() == rightValues.size()){
-					equals = true;
-
-					for(int i = 0, max = leftValues.size(); i < max; i++){
-						equals &= equals(leftValues.get(i), rightValues.get(i));
-
-						if(!equals){
-							break;
-						}
-					}
-				} else
-
-				{
-					equals = false;
-				}
+				equals = equals(leftValues, rightValues);
 			} else
 
 			{
@@ -204,6 +177,25 @@ public class ReflectionUtil {
 			} // End if
 
 			if(!equals){
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	static
+	public boolean equals(List<?> left, List<?> right){
+
+		if(left.size() != right.size()){
+			return false;
+		}
+
+		for(int i = 0, max = left.size(); i < max; i++){
+			Object leftValue = left.get(i);
+			Object rightValue = right.get(i);
+
+			if(!equals(leftValue, rightValue)){
 				return false;
 			}
 		}
@@ -525,6 +517,24 @@ public class ReflectionUtil {
 	}
 
 	static
+	private Object getStandardizedValue(Field field, Method getterMethod, PMMLObject object){
+		Class<?> fieldType = field.getType();
+
+		Object value;
+
+		// Avoid getter access, which will initialize previously uninitialized fields with an empty ArrayList instance
+		if(Objects.equals(List.class, fieldType)){
+			value = getFieldValue(field, object);
+		} else
+
+		{
+			value = getGetterMethodValue(getterMethod, object);
+		}
+
+		return standardizeValue(value);
+	}
+
+	static
 	private Object standardizeValue(Object value){
 
 		if(value instanceof List){
@@ -561,17 +571,24 @@ public class ReflectionUtil {
 	}
 
 	static
-	private Map<Field, Method> loadGetterMethods(Class<?> clazz){
-		Map<Field, Method> result = new LinkedHashMap<>();
-
-		Map<String, Field> fieldMap = new HashMap<>();
+	private Map<String, Field> loadFieldMap(Class<?> clazz){
+		Map<String, Field> result = new HashMap<>();
 
 		List<Field> fields = getFields(clazz);
 		for(Field field : fields){
 			String name = field.getName();
 
-			fieldMap.put(name.toLowerCase(), field);
+			result.put(name.toLowerCase(), field);
 		}
+
+		return result;
+	}
+
+	static
+	private Map<Field, Method> loadGetterMethods(Class<?> clazz){
+		Map<Field, Method> result = new LinkedHashMap<>();
+
+		Map<String, Field> fieldMap = loadFieldMap(clazz);
 
 		Method[] methods = clazz.getMethods();
 		for(Method method : methods){
@@ -609,14 +626,7 @@ public class ReflectionUtil {
 	private Map<Field, Method> loadSetterMethods(Class<?> clazz){
 		Map<Field, Method> result = new LinkedHashMap<>();
 
-		Map<String, Field> fieldMap = new HashMap<>();
-
-		List<Field> fields = getFields(clazz);
-		for(Field field : fields){
-			String name = field.getName();
-
-			fieldMap.put(name.toLowerCase(), field);
-		}
+		Map<String, Field> fieldMap = loadFieldMap(clazz);
 
 		Method[] methods = clazz.getMethods();
 		for(Method method : methods){

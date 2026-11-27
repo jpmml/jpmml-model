@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.ListIterator;
 
 import org.junit.jupiter.api.Test;
 
@@ -57,5 +58,18 @@ public class SingletonListTest extends AbstractFixedSizeListTest {
 		transform(list, string -> string.toUpperCase());
 
 		assertEquals(Arrays.asList("FIRST"), list);
+
+		ListIterator<String> it = list.listIterator(1);
+
+		assertFalse(it.hasNext());
+		assertTrue(it.hasPrevious());
+
+		assertThrows(IllegalStateException.class, () -> it.set("first"));
+
+		assertEquals("FIRST", it.previous());
+
+		it.set("first");
+
+		assertEquals(Arrays.asList("first"), list);
 	}
 }

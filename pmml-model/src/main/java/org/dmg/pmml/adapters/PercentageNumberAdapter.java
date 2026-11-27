@@ -20,6 +20,6 @@ public class PercentageNumberAdapter extends NumberAdapter {
 	public boolean isValid(Number value){
 		double doubleValue = value.doubleValue();
 
-		return (doubleValue >= 0d || doubleValue <= 100d);
+		return (doubleValue >= 0d && doubleValue <= 100d);
 	}
 }

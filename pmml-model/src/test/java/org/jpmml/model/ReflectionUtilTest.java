@@ -80,10 +80,14 @@ public class ReflectionUtilTest {
 
 		left.addValues(leftValue);
 
+		List<Value> leftValues = left.getValues();
+
 		leftHash = ReflectionUtil.hashCode(left);
 
 		assertEquals(leftHash, rightHash);
 		assertTrue(ReflectionUtil.equals(left, right));
+		assertEquals(ReflectionUtil.hashCode(leftValues), ReflectionUtil.hashCode(rightValues));
+		assertTrue(ReflectionUtil.equals(leftValues, rightValues));
 
 		// Double != Integer
 		leftValue.setValue(((Number)rightValue.requireValue()).doubleValue());
@@ -111,6 +115,7 @@ public class ReflectionUtilTest {
 		// XXX
 		//assertNotEquals(leftHash, rightHash);
 		assertFalse(ReflectionUtil.equals(left, right));
+		assertFalse(ReflectionUtil.equals(leftValues, rightValues));
 	}
 
 	@Test

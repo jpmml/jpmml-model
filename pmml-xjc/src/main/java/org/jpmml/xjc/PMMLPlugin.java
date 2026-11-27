@@ -91,11 +91,6 @@ public class PMMLPlugin extends ComplexPlugin {
 
 		JCodeModel codeModel = model.codeModel;
 
-		JClass measureClass = codeModel.ref("org.dmg.pmml.Measure");
-		JClass nodeClass = codeModel.ref("org.dmg.pmml.tree.Node");
-		JClass pmmlObjectClass = codeModel.ref("org.dmg.pmml.PMMLObject");
-		JClass scoreDistributionClass = codeModel.ref("org.dmg.pmml.ScoreDistribution");
-
 		Comparator<CPropertyInfo> comparator = new Comparator<CPropertyInfo>(){
 
 			@Override
@@ -192,18 +187,6 @@ public class PMMLPlugin extends ComplexPlugin {
 				// Collection of values
 				if(propertyInfo.isCollection()){
 
-					if((classInfo.shortName).equals("ComplexNode") && (privateName).equals("node")){
-						propertyInfo.baseType = nodeClass;
-					} else
-
-					if(((classInfo.shortName).equals("ComplexNode") || (classInfo.shortName).equals("RuleSet") || (classInfo.shortName).equals("SimpleRule")) && (privateName).equals("scoreDistribution")){
-						propertyInfo.baseType = scoreDistributionClass;
-					} else
-
-					if((classInfo.shortName).equals("VectorFields") && (privateName).equals("fieldRefOrCategoricalPredictor")){
-						propertyInfo.baseType = pmmlObjectClass;
-					} // End if
-
 					if((privateName).contains("And") || (privateName).contains("Or") || (privateName).equalsIgnoreCase("content")){
 						propertyInfo.setName(true, "Content");
 						propertyInfo.setName(false, "content");
@@ -234,45 +217,19 @@ public class PMMLPlugin extends ComplexPlugin {
 
 				// Simple value
 				{
-					if((classInfo.shortName).equals("ComparisonMeasure") && (privateName).equals("measure")){
-						propertyInfo.baseType = measureClass;
-					} else
+					for(String[] enumTypeInfo : PMMLPlugin.ENUM_TYPE_INFOS){
 
-					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("missingValueStrategy")){
-						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.tree.TreeModel.MissingValueStrategy");
-						propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
-					} else
+						if((classInfo.shortName).equals(enumTypeInfo[0])){
 
-					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("node")){
-						propertyInfo.baseType = nodeClass;
-					} else
+							if((privateName).equals(enumTypeInfo[1])){
+								propertyInfo.baseType = codeModel.directClass(enumTypeInfo[2]);
 
-					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("noTrueChildStrategy")){
-						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.tree.TreeModel.NoTrueChildStrategy");
-						propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
-					} else
-
-					if((classInfo.shortName).equals("DecisionTree") && (privateName).equals("splitCharacteristic")){
-						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.tree.TreeModel.SplitCharacteristic");
-						propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
-					} else
-
-					if((classInfo.shortName).equals("NeuralLayer") && (privateName).equals("activationFunction")){
-						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.neural_network.NeuralNetwork.ActivationFunction");
-					} else
-
-					if((classInfo.shortName).equals("NeuralLayer") && (privateName).equals("normalizationMethod")){
-						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.neural_network.NeuralNetwork.NormalizationMethod");
-					} else
-
-					if((classInfo.shortName).equals("Regression") && (privateName).equals("normalizationMethod")){
-						propertyInfo.baseType = codeModel.directClass("org.dmg.pmml.regression.RegressionModel.NormalizationMethod");
-						propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
-					} else
-
-					if((classInfo.shortName).equals("TreeModel") && (privateName).equals("node")){
-						propertyInfo.baseType = nodeClass;
-					} // End if
+								if(propertyInfo.defaultValue != null){
+									propertyInfo.defaultValue = new CEnumConstantDefaultValue(propertyInfo, propertyInfo.defaultValue);
+								}
+							}
+						}
+					}
 
 					if((privateName).equals("functionName")){
 						propertyInfo.setName(true, "MiningFunction");
@@ -441,7 +398,7 @@ public class PMMLPlugin extends ComplexPlugin {
 
 					switch(classAndValue[0]){
 						case "org.jpmml.model.annotations.NullSafeGetter":
-							required |= true;
+							required = true;
 							break;
 						default:
 							break;
@@ -494,22 +451,25 @@ public class PMMLPlugin extends ComplexPlugin {
 
 				List<JAnnotationUse> fieldVarAnnotations = CodeModelUtil.getAnnotations(fieldVar);
 
-				// XXX
-				if(("node").equals(name) || ("nodes").equals(name) || ("scoreDistributions").equals(name)){
-					JAnnotationUse xmlElement = CodeModelUtil.findAnnotation(fieldVarAnnotations, XmlElement.class);
+				if(propertyInfo instanceof CElementPropertyInfo){
+					CElementPropertyInfo elementPropertyInfo = (CElementPropertyInfo)propertyInfo;
 
-					fieldVarAnnotations.remove(xmlElement);
+					if(OutlineUtil.hasGeneralizedType(elementPropertyInfo)){
+						JAnnotationUse xmlElement = CodeModelUtil.findAnnotation(fieldVarAnnotations, XmlElement.class);
 
-					JAnnotationUse xmlElements = fieldVar.annotate(XmlElements.class);
+						fieldVarAnnotations.remove(xmlElement);
 
-					JAnnotationArrayMember valueArray = xmlElements.paramArray("value");
+						JAnnotationUse xmlElements = fieldVar.annotate(XmlElements.class);
 
-					JAnnotationUse valueXmlElement = valueArray.annotate(XmlElement.class);
+						JAnnotationArrayMember valueArray = xmlElements.paramArray("value");
 
-					addValues(valueXmlElement, xmlElement.getAnnotationMembers());
+						JAnnotationUse valueXmlElement = valueArray.annotate(XmlElement.class);
 
-					fieldVarAnnotations.remove(xmlElements);
-					fieldVarAnnotations.add(0, xmlElements);
+						addValues(valueXmlElement, xmlElement.getAnnotationMembers());
+
+						fieldVarAnnotations.remove(xmlElements);
+						fieldVarAnnotations.add(0, xmlElements);
+					}
 				} // End if
 
 				if(CodeModelUtil.hasAnnotation(fieldVarAnnotations, XmlValue.class)){
@@ -568,123 +528,40 @@ public class PMMLPlugin extends ComplexPlugin {
 			FieldOutline extensionsFieldOutline = getExtensionsField(classOutline);
 			if(extensionsFieldOutline != null){
 				beanClazz._implements(hasExtensionsInterface.narrow(beanClazz));
-			} // End if
+			}
 
-			// Implementations of org.dmg.pmml.HasFieldReference
-			if(checkType(beanClazz, "org.dmg.pmml.TextIndex")){
-				createGetterProxy(beanClazz, stringClass, "getField", "getTextField");
-				createGetterProxy(beanClazz, stringClass, "requireField", "requireTextField");
-				createSetterProxy(beanClazz, stringClass, "field", "setField", "setTextField");
-			} else
+			for(String[] fieldReferenceInfo : PMMLPlugin.FIELD_REFERENCE_INFOS){
 
-			if(checkType(beanClazz, "org.dmg.pmml.MiningField")){
-				createGetterProxy(beanClazz, stringClass, "getField", "getName");
-				createGetterProxy(beanClazz, stringClass, "requireField", "requireName");
-				createSetterProxy(beanClazz, stringClass, "field", "setField", "setName");
-			} // End if
+				if(checkType(beanClazz, fieldReferenceInfo[0])){
+					createGetterProxy(beanClazz, stringClass, "getField", fieldReferenceInfo[1]);
+					createGetterProxy(beanClazz, stringClass, "requireField", fieldReferenceInfo[2]);
+					createSetterProxy(beanClazz, stringClass, "field", "setField", fieldReferenceInfo[3]);
+				}
+			} // End for
 
-			// Implementations of org.dmg.pmml.Indexable
-			if(checkType(beanClazz, "org.dmg.pmml.MiningField")){
-				createGetterProxy(beanClazz, stringClass, "getKey", "requireName");
-			} else
+			for(String[] indexableInfo : PMMLPlugin.INDEXABLE_INFOS){
 
-			if(checkType(beanClazz, "org.dmg.pmml.VerificationField") || checkType(beanClazz, "org.dmg.pmml.nearest_neighbor.InstanceField")){
-				createGetterProxy(beanClazz, stringClass, "getKey", "requireField");
-			} else
+				if(checkType(beanClazz, indexableInfo[0])){
+					createGetterProxy(beanClazz, stringClass, "getKey", indexableInfo[1]);
+				}
+			} // End for
 
-			if(checkType(beanClazz, "org.dmg.pmml.Target")){
-				createGetterProxy(beanClazz, stringClass, "getKey", "getTargetField");
-			} // End if
+			for(String singletonClassName : PMMLPlugin.SINGLETON_CLASS_NAMES){
 
-			if(checkType(beanClazz, "org.dmg.pmml.False") || checkType(beanClazz, "org.dmg.pmml.True")){
-				beanClazz.field(JMod.PUBLIC | JMod.FINAL | JMod.STATIC, beanClazz, "INSTANCE", JExpr._new(beanClazz));
-			} // End if
+				if(checkType(beanClazz, singletonClassName)){
+					beanClazz.field(JMod.PUBLIC | JMod.FINAL | JMod.STATIC, beanClazz, "INSTANCE", JExpr._new(beanClazz));
+				}
+			}
 
 			if(model.serialVersionUID != null){
 				beanClazz.field(JMod.PRIVATE | JMod.STATIC | JMod.FINAL, long.class, "serialVersionUID", JExpr.lit(model.serialVersionUID));
 			}
 
-			String[][][] baseClassInfos = {
-				{{"ComparisonField"}, {"getCompareFunction", "setCompareFunction", "getFieldWeight", "setFieldWeight", "getSimilarityScale", "setSimilarityScale"}},
-				{{"EmbeddedModel"}, {"getAlgorithmName", "setAlgorithmName", "getLocalTransformations", "setLocalTransformations", "getMiningFunction", "requireMiningFunction", "setMiningFunction", "getModelName", "setModelName", "getModelStats", "setModelStats", "getOutput", "setOutput", "getTargets", "setTargets"}},
-				{{"Field"}, {"requireName"}},
-				{{"Kernel"}, {"getDescription", "setDescription"}},
-				{{"Model"}, {"getAlgorithmName", "setAlgorithmName", "getLocalTransformations", "setLocalTransformations", "getMathContext", "setMathContext", "getMiningFunction", "requireMiningFunction", "setMiningFunction", "getMiningSchema", "requireMiningSchema", "setMiningSchema", "getModelExplanation", "setModelExplanation", "getModelName", "setModelName", "getModelStats", "setModelStats", "getModelVerification", "setModelVerification", "getOutput", "setOutput", "isScorable", "setScorable", "getTargets", "setTargets"}},
-				{{"ModelQuality"}, {"getDataName", "setDataName"}},
-				{{"NeuralEntity"}, {"requireId"}},
-				{{"Node"}, {"requireDefaultChild", "requireId"}},
-				{{"ParameterCell"}, {"getParameterName", "requireParameterName", "setParameterName", "getTargetCategory", "setTargetCategory"}},
-				{{"Payload", "ScoreDistribution"}, {"requireTargetField"}},
-				{{"PredictorList"}, {"hasPredictors", "getPredictors", "addPredictors"}},
-				{{"ScoreDistribution"}, {"getConfidence", "setConfidence", "getProbability", "requireProbability", "setProbability", "requireRecordCount", "getTargetField", "setTargetField"}},
-				{{"SparseArray"}, {"getDefaultValue", "setDefaultValue", "hasEntries", "getEntries", "addEntries", "hasIndices", "getIndices", "addIndices", "getN", "setN"}},
-				{{"Term"}, {"getCoefficient", "requireCoefficient", "setCoefficient"}}
-			};
-
-			for(String[][] baseClassInfo : baseClassInfos){
+			for(String[][] baseClassInfo : PMMLPlugin.BASE_CLASS_INFOS){
 				addOverrideAnnotations(beanClazz, baseClassInfo);
-			}
+			} // End for
 
-			String[][][] markerInterfaceInfos = {
-				{{"HasActivationFunction"}, {"getActivationFunction", "setActivationFunction", "getAltitude", "setAltitude", "getLeakage", "setLeakage", "getThreshold", "setThreshold", "getWidth", "setWidth"}},
-				{{"HasAR"}, {"getAR", "getP", "setAR", "setP"}},
-				{{"HasARIMA"}, {"getAR", "getMA", "getD", "getP", "getQ", "setAR", "setMA", "setD", "setP", "setQ"}},
-				{{"HasARMA"}, {"getAR", "getMA", "getP", "getQ", "setAR", "setMA", "setP", "setQ"}},
-				{{"HasArray"}, {"getArray", "setArray"}},
-				{{"HasArrays"}, {"hasArrays", "getArrays", "addArrays"}},
-				{{"HasBaselineScore"}, {"getBaselineScore", "setBaselineScore"}},
-				{{"HasContinuousDomain"}, {"hasIntervals", "getIntervals", "addIntervals"}},
-				{{"HasDataType", "Field"}, {"getDataType", "setDataType"}},
-				{{"HasDefaultValue"}, {"getDefaultValue", "setDefaultValue"}},
-				{{"HasDerivedFields"}, {"hasDerivedFields", "getDerivedFields", "addDerivedFields"}},
-				{{"HasDiscreteDomain"}, {"hasValues", "getValues", "addValues"}},
-				{{"HasDisplayName", "Field"}, {"getDisplayName", "setDisplayName"}},
-				{{"HasDisplayValue"}, {"getDisplayValue", "setDisplayValue"}},
-				{{"HasDynamicRegressors"}, {"hasDynamicRegressors", "getDynamicRegressors", "addDynamicRegressors"}},
-				{{"HasExpression"}, {"getExpression", "requireExpression", "setExpression"}},
-				{{"HasExtensions"}, {"hasExtensions", "getExtensions", "addExtensions"}},
-				{{"HasFieldReference", "ComparisonField"}, {"getField", "requireField", "setField"}},
-				{{"HasId", "Entity", "NeuralEntity", "Node", "Rule"}, {"getId", "setId"}},
-				{{"HasInvalidValueTreatment"}, {"getInvalidValueTreatment", "setInvalidValueTreatment"}},
-				{{"HasLocator"}, {"getLocator", "setLocator"}},
-				{{"HasMA"}, {"getMA", "getQ", "setMA", "setQ"}},
-				{{"HasMapMissingTo"}, {"getMapMissingTo", "setMapMissingTo"}},
-				{{"HasMatrix"}, {"getMatrix", "setMatrix"}},
-				{{"HasMixedContent"}, {"hasContent", "getContent", "addContent"}},
-				{{"HasMissingValueTreatment"}, {"getMissingValueTreatment", "setMissingValueTreatment"}},
-				{{"HasModel"}, {"getModel", "requireModel", "setModel"}},
-				{{"HasName", "Field"}, {"getName", "setName"}},
-				{{"HasNode"}, {"getMissingValueStrategy", "setMissingValueStrategy", "getMissingValuePenalty", "setMissingValuePenalty", "getNoTrueChildStrategy", "setNoTrueChildStrategy", "getSplitCharacteristic", "setSplitCharacteristic", "getNode", "setNode"}},
-				{{"HasNormalizationMethod"}, {"getNormalizationMethod", "setNormalizationMethod"}},
-				{{"HasOpType", "Field"}, {"getOpType", "setOpType"}},
-				{{"HasOutlierTreatment"}, {"getOutlierTreatment", "setOutlierTreatment"}},
-				{{"HasPredicate", "Node", "Rule"}, {"getPredicate", "requirePredicate", "setPredicate"}},
-				{{"HasReasonCode"}, {"getReasonCode", "setReasonCode"}},
-				{{"HasRecordCount", "Node", "ScoreDistribution"}, {"getRecordCount", "setRecordCount"}},
-				{{"HasRegressionTables"}, {"getNormalizationMethod", "setNormalizationMethod", "hasRegressionTables", "getRegressionTables", "requireRegressionTables", "addRegressionTables"}},
-				{{"HasRequiredAR"}, {"getAR", "getP", "requireAR", "requireP", "setAR", "setP"}},
-				{{"HasRequiredARMA"}, {"getAR", "getMA", "getP", "getQ", "requireAR", "requireMA", "requireP", "requireQ", "setAR", "setMA", "setP", "setQ"}},
-				{{"HasRequiredArray"}, {"getArray", "requireArray", "setArray"}},
-				{{"HasRequiredDataType", "Field"}, {"getDataType", "requireDataType", "setDataType"}},
-				{{"HasRequiredId"}, {"getId", "requireId", "setId"}},
-				{{"HasRequiredMA"}, {"getMA", "getQ", "requireMA", "requireQ", "setMA", "setQ"}},
-				{{"HasRequiredMatrix"}, {"getMatrix", "requireMatrix", "setMatrix"}},
-				{{"HasRequiredName", "Field"}, {"getName", "requireName", "setName"}},
-				{{"HasRequiredOpType", "Field"}, {"getOpType", "requireOpType", "setOpType"}},
-				{{"HasRequiredType"}, {"getDataType", "requireDataType", "setDataType", "getOpType", "requireOpType", "setOpType"}},
-				{{"HasScore", "Node", "Rule"}, {"getScore", "requireScore", "setScore"}},
-				{{"HasScoreDistributions", "Node", "Rule"}, {"hasScoreDistributions", "getScoreDistributions", "addScoreDistributions"}},
-				{{"HasScores", "Node"}, {"hasScores", "getScores", "addScores"}},
-				{{"HasTable"}, {"getTableLocator", "setTableLocator", "getInlineTable", "setInlineTable"}},
-				{{"HasTargetCategory"}, {"getTargetCategory", "setTargetCategory"}},
-				{{"HasTargetFieldReference", "Payload"}, {"getTargetField", "setTargetField"}},
-				{{"HasTargetValue", "ScoreDistribution"}, {"getValue", "requireValue", "setValue"}},
-				{{"HasType"}, {"getDataType", "setDataType", "getOpType", "setOpType"}},
-				{{"HasValue"}, {"getValue", "requireValue", "setValue"}},
-				{{"HasValueSet"}, {"getArray", "requireArray", "setArray"}}
-			};
-
-			for(String[][] markerInterfaceInfo : markerInterfaceInfos){
+			for(String[][] markerInterfaceInfo : PMMLPlugin.MARKER_INTERFACE_INFOS){
 				addOverrideAnnotations(beanClazz, markerInterfaceInfo);
 			}
 		}
@@ -713,9 +590,7 @@ public class PMMLPlugin extends ComplexPlugin {
 			toStringMethod.body()._return(JExpr.invoke(valueMethod));
 		}
 
-		if(model.serialVersionUID != null){
-			model.serialVersionUID = null;
-		}
+		model.serialVersionUID = null;
 
 		return true;
 	}
@@ -756,9 +631,7 @@ public class PMMLPlugin extends ComplexPlugin {
 
 		try {
 			Field memberValuesField = JAnnotationUse.class.getDeclaredField("memberValues");
-			if(!memberValuesField.isAccessible()){
-				memberValuesField.setAccessible(true);
-			}
+			CodeModelUtil.ensureAccessible(memberValuesField);
 
 			return (Map)memberValuesField.get(annotation);
 		} catch(ReflectiveOperationException roe){
@@ -786,12 +659,15 @@ public class PMMLPlugin extends ComplexPlugin {
 			case "TriangularDistribution":
 			case "UniformDistribution":
 				return name + "ForBN";
-			// support_vector_machne
+			// support_vector_machine
 			case "LinearKernel":
 			case "PolynomialKernel":
 			case "RadialBasisKernel":
 			case "SigmoidKernel":
 				return name + "Type";
+			// text
+			case "TextModelSimilarity":
+				return "TextModelSimiliarity";
 			// time_series
 			case "TrendExpoSmooth":
 				return "Trend_ExpoSmooth";
@@ -1181,4 +1057,106 @@ public class PMMLPlugin extends ComplexPlugin {
 
 	public static final QName SERIALVERSIONUID_ELEMENT_NAME = new QName(PMMLPlugin.NAMESPACE_URI, "serialVersionUID");
 	public static final QName SUBPACKAGE_ELEMENT_NAME = new QName(PMMLPlugin.NAMESPACE_URI, "subpackage");
+
+	private static final String[][] ENUM_TYPE_INFOS = {
+		{"DecisionTree", "missingValueStrategy", "org.dmg.pmml.tree.TreeModel.MissingValueStrategy"},
+		{"DecisionTree", "noTrueChildStrategy", "org.dmg.pmml.tree.TreeModel.NoTrueChildStrategy"},
+		{"DecisionTree", "splitCharacteristic", "org.dmg.pmml.tree.TreeModel.SplitCharacteristic"},
+		{"NeuralLayer", "activationFunction", "org.dmg.pmml.neural_network.NeuralNetwork.ActivationFunction"},
+		{"NeuralLayer", "normalizationMethod", "org.dmg.pmml.neural_network.NeuralNetwork.NormalizationMethod"},
+		{"Regression", "normalizationMethod", "org.dmg.pmml.regression.RegressionModel.NormalizationMethod"}
+	};
+
+	private static final String[][] FIELD_REFERENCE_INFOS = {
+		{"org.dmg.pmml.MiningField", "getName", "requireName", "setName"},
+		{"org.dmg.pmml.TextIndex", "getTextField", "requireTextField", "setTextField"}
+	};
+
+	private static final String[][] INDEXABLE_INFOS = {
+		{"org.dmg.pmml.MiningField", "requireName"},
+		{"org.dmg.pmml.Target", "getTargetField"},
+		{"org.dmg.pmml.VerificationField", "requireField"},
+		{"org.dmg.pmml.nearest_neighbor.InstanceField", "requireField"}
+	};
+
+	private static final String[] SINGLETON_CLASS_NAMES = {
+		"org.dmg.pmml.False",
+		"org.dmg.pmml.True"
+	};
+
+	private static final String[][][] BASE_CLASS_INFOS = {
+		{{"ComparisonField"}, {"getCompareFunction", "setCompareFunction", "getFieldWeight", "setFieldWeight", "getSimilarityScale", "setSimilarityScale"}},
+		{{"EmbeddedModel"}, {"getAlgorithmName", "setAlgorithmName", "getLocalTransformations", "setLocalTransformations", "getMiningFunction", "requireMiningFunction", "setMiningFunction", "getModelName", "setModelName", "getModelStats", "setModelStats", "getOutput", "setOutput", "getTargets", "setTargets"}},
+		{{"Field"}, {"requireName"}},
+		{{"Kernel"}, {"getDescription", "setDescription"}},
+		{{"Model"}, {"getAlgorithmName", "setAlgorithmName", "getLocalTransformations", "setLocalTransformations", "getMathContext", "setMathContext", "getMiningFunction", "requireMiningFunction", "setMiningFunction", "getMiningSchema", "requireMiningSchema", "setMiningSchema", "getModelExplanation", "setModelExplanation", "getModelName", "setModelName", "getModelStats", "setModelStats", "getModelVerification", "setModelVerification", "getOutput", "setOutput", "isScorable", "setScorable", "getTargets", "setTargets"}},
+		{{"ModelQuality"}, {"getDataName", "setDataName"}},
+		{{"NeuralEntity"}, {"requireId"}},
+		{{"Node"}, {"getDefaultChild", "requireDefaultChild", "setDefaultChild", "getEmbeddedModel", "setEmbeddedModel", "requireId", "hasNodes", "getNodes", "addNodes", "getPartition", "setPartition", "hasPayloads", "getPayloads", "addPayloads"}},
+		{{"ParameterCell"}, {"getParameterName", "requireParameterName", "setParameterName", "getTargetCategory", "setTargetCategory"}},
+		{{"Payload", "ScoreDistribution"}, {"requireTargetField"}},
+		{{"PredictorList"}, {"hasPredictors", "getPredictors", "addPredictors"}},
+		{{"ScoreDistribution"}, {"getConfidence", "setConfidence", "getProbability", "requireProbability", "setProbability", "requireRecordCount", "getTargetField", "setTargetField"}},
+		{{"SparseArray"}, {"getDefaultValue", "setDefaultValue", "hasEntries", "getEntries", "addEntries", "hasIndices", "getIndices", "addIndices", "getN", "setN"}},
+		{{"Term"}, {"getCoefficient", "requireCoefficient", "setCoefficient"}}
+	};
+
+	private static final String[][][] MARKER_INTERFACE_INFOS = {
+		{{"HasActivationFunction"}, {"getActivationFunction", "setActivationFunction", "getAltitude", "setAltitude", "getLeakage", "setLeakage", "getThreshold", "setThreshold", "getWidth", "setWidth"}},
+		{{"HasAR"}, {"getAR", "getP", "setAR", "setP"}},
+		{{"HasARIMA"}, {"getAR", "getMA", "getD", "getP", "getQ", "setAR", "setMA", "setD", "setP", "setQ"}},
+		{{"HasARMA"}, {"getAR", "getMA", "getP", "getQ", "setAR", "setMA", "setP", "setQ"}},
+		{{"HasArray"}, {"getArray", "setArray"}},
+		{{"HasArrays"}, {"hasArrays", "getArrays", "addArrays"}},
+		{{"HasBaselineScore"}, {"getBaselineScore", "setBaselineScore"}},
+		{{"HasContinuousDomain"}, {"hasIntervals", "getIntervals", "addIntervals"}},
+		{{"HasDataType", "Field"}, {"getDataType", "setDataType"}},
+		{{"HasDefaultValue"}, {"getDefaultValue", "setDefaultValue"}},
+		{{"HasDerivedFields"}, {"hasDerivedFields", "getDerivedFields", "addDerivedFields"}},
+		{{"HasDiscreteDomain"}, {"hasValues", "getValues", "addValues"}},
+		{{"HasDisplayName", "Field"}, {"getDisplayName", "setDisplayName"}},
+		{{"HasDisplayValue"}, {"getDisplayValue", "setDisplayValue"}},
+		{{"HasDynamicRegressors"}, {"hasDynamicRegressors", "getDynamicRegressors", "addDynamicRegressors"}},
+		{{"HasExpression"}, {"getExpression", "requireExpression", "setExpression"}},
+		{{"HasExtensions"}, {"hasExtensions", "getExtensions", "addExtensions"}},
+		{{"HasFieldReference", "ComparisonField"}, {"getField", "requireField", "setField"}},
+		{{"HasId", "Entity", "NeuralEntity", "Node", "Rule"}, {"getId", "setId"}},
+		{{"HasInvalidValueTreatment"}, {"getInvalidValueTreatment", "setInvalidValueTreatment"}},
+		{{"HasLocator"}, {"getLocator", "setLocator"}},
+		{{"HasMA"}, {"getMA", "getQ", "setMA", "setQ"}},
+		{{"HasMapMissingTo"}, {"getMapMissingTo", "setMapMissingTo"}},
+		{{"HasMatrix"}, {"getMatrix", "setMatrix"}},
+		{{"HasMixedContent"}, {"hasContent", "getContent", "addContent"}},
+		{{"HasMissingValueTreatment"}, {"getMissingValueTreatment", "setMissingValueTreatment"}},
+		{{"HasModel"}, {"getModel", "requireModel", "setModel"}},
+		{{"HasName", "Field"}, {"getName", "setName"}},
+		{{"HasNode"}, {"getMissingValueStrategy", "setMissingValueStrategy", "getMissingValuePenalty", "setMissingValuePenalty", "getNoTrueChildStrategy", "setNoTrueChildStrategy", "getSplitCharacteristic", "setSplitCharacteristic", "getNode", "setNode"}},
+		{{"HasNormalizationMethod"}, {"getNormalizationMethod", "setNormalizationMethod"}},
+		{{"HasOpType", "Field"}, {"getOpType", "setOpType"}},
+		{{"HasOutlierTreatment"}, {"getOutlierTreatment", "setOutlierTreatment"}},
+		{{"HasPredicate", "Node", "Rule"}, {"getPredicate", "requirePredicate", "setPredicate"}},
+		{{"HasReasonCode"}, {"getReasonCode", "setReasonCode"}},
+		{{"HasRecordCount", "Node", "ScoreDistribution"}, {"getRecordCount", "setRecordCount"}},
+		{{"HasRegressionTables"}, {"getNormalizationMethod", "setNormalizationMethod", "hasRegressionTables", "getRegressionTables", "requireRegressionTables", "addRegressionTables"}},
+		{{"HasRequiredAR"}, {"getAR", "getP", "requireAR", "requireP", "setAR", "setP"}},
+		{{"HasRequiredARMA"}, {"getAR", "getMA", "getP", "getQ", "requireAR", "requireMA", "requireP", "requireQ", "setAR", "setMA", "setP", "setQ"}},
+		{{"HasRequiredArray"}, {"getArray", "requireArray", "setArray"}},
+		{{"HasRequiredDataType", "Field"}, {"getDataType", "requireDataType", "setDataType"}},
+		{{"HasRequiredId"}, {"getId", "requireId", "setId"}},
+		{{"HasRequiredMA"}, {"getMA", "getQ", "requireMA", "requireQ", "setMA", "setQ"}},
+		{{"HasRequiredMatrix"}, {"getMatrix", "requireMatrix", "setMatrix"}},
+		{{"HasRequiredName", "Field"}, {"getName", "requireName", "setName"}},
+		{{"HasRequiredOpType", "Field"}, {"getOpType", "requireOpType", "setOpType"}},
+		{{"HasRequiredType"}, {"getDataType", "requireDataType", "setDataType", "getOpType", "requireOpType", "setOpType"}},
+		{{"HasScore", "Node", "Rule"}, {"getScore", "requireScore", "setScore"}},
+		{{"HasScoreDistributions", "Node", "Rule"}, {"hasScoreDistributions", "getScoreDistributions", "addScoreDistributions"}},
+		{{"HasScores", "Node"}, {"hasScores", "getScores", "addScores"}},
+		{{"HasTable"}, {"getTableLocator", "setTableLocator", "getInlineTable", "setInlineTable"}},
+		{{"HasTargetCategory"}, {"getTargetCategory", "setTargetCategory"}},
+		{{"HasTargetFieldReference", "Payload"}, {"getTargetField", "setTargetField"}},
+		{{"HasTargetValue", "ScoreDistribution"}, {"getValue", "requireValue", "setValue"}},
+		{{"HasType"}, {"getDataType", "setDataType", "getOpType", "setOpType"}},
+		{{"HasValue"}, {"getValue", "requireValue", "setValue"}},
+		{{"HasValueSet"}, {"getArray", "requireArray", "setArray"}}
+	};
 }

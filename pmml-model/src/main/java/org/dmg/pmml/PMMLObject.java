@@ -59,6 +59,7 @@ public class PMMLObject implements HasLocator, Serializable, Visitable {
 		return getSchemaVersion(PMML.class);
 	}
 
+	@SuppressWarnings("deprecation")
 	static
 	public int[] getSchemaVersion(Class<? extends PMMLObject> clazz){
 		long serialVersionUID;

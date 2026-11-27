@@ -4,6 +4,7 @@
 package org.jpmml.xjc;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Map;
 
 import com.sun.codemodel.JDefinedClass;
@@ -15,6 +16,7 @@ import com.sun.tools.xjc.model.CAttributePropertyInfo;
 import com.sun.tools.xjc.model.CElementPropertyInfo;
 import com.sun.tools.xjc.model.CPropertyInfo;
 import com.sun.tools.xjc.model.CReferencePropertyInfo;
+import com.sun.tools.xjc.model.CTypeRef;
 import com.sun.tools.xjc.model.CValuePropertyInfo;
 import com.sun.xml.xsom.XSComponent;
 import com.sun.xml.xsom.XSParticle;
@@ -92,5 +94,12 @@ public class OutlineUtil {
 		{
 			throw new IllegalArgumentException();
 		}
+	}
+
+	static
+	public boolean hasGeneralizedType(CElementPropertyInfo propertyInfo){
+		List<CTypeRef> types = propertyInfo.getTypes();
+
+		return (propertyInfo.baseType != null) && (types.size() == 1);
 	}
 }

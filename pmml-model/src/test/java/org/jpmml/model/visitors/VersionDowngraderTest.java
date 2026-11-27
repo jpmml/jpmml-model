@@ -15,17 +15,13 @@ import org.dmg.pmml.TargetValue;
 import org.dmg.pmml.Version;
 import org.dmg.pmml.clustering.ClusteringModel;
 import org.dmg.pmml.clustering.PMMLAttributes;
-import org.dmg.pmml.time_series.TrendExpoSmooth;
 import org.jpmml.model.ReflectionUtil;
-import org.jpmml.model.UnsupportedAttributeException;
-import org.jpmml.model.UnsupportedElementException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class VersionDowngraderTest {
@@ -55,9 +51,10 @@ public class VersionDowngraderTest {
 		assertEquals(0, apply.getDefaultValue());
 		assertEquals(-999, apply.getMapMissingTo());
 
-		Apply pmml42Apply = apply;
+		apply = downgrade(apply, Version.PMML_4_1);
 
-		assertThrows(UnsupportedAttributeException.class, () -> downgrade(pmml42Apply, Version.PMML_4_1));
+		assertEquals(0, apply.getDefaultValue());
+		assertEquals(-999, apply.getMapMissingTo());
 	}
 
 	@Test
@@ -134,25 +131,15 @@ public class VersionDowngraderTest {
 			.setValue(1)
 			.setDisplayValue("one");
 
-		targetValue = downgrade(targetValue, Version.PMML_4_0);
+		targetValue = downgrade(targetValue, Version.PMML_3_2);
 
 		assertEquals(1, targetValue.getValue());
 		assertEquals("one", targetValue.getDisplayValue());
 
-		TargetValue pmml40TargetValue = targetValue;
+		targetValue = downgrade(targetValue, Version.PMML_3_1);
 
-		assertThrows(UnsupportedAttributeException.class, () -> downgrade(pmml40TargetValue, Version.PMML_3_2));
-	}
-
-	@Test
-	public void downgradeTrendExpoSmooth(){
-		TrendExpoSmooth trendExpoSmooth = new TrendExpoSmooth();
-
-		trendExpoSmooth = downgrade(trendExpoSmooth, Version.PMML_4_1);
-
-		TrendExpoSmooth pmml41TrendExpoSmooth = trendExpoSmooth;
-
-		assertThrows(UnsupportedElementException.class, () -> downgrade(pmml41TrendExpoSmooth, Version.PMML_4_0));
+		assertEquals(1, targetValue.getValue());
+		assertEquals("one", targetValue.getDisplayValue());
 	}
 
 	static

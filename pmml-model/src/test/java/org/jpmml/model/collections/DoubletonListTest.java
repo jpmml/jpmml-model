@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.ListIterator;
 
 import org.junit.jupiter.api.Test;
 
@@ -64,5 +65,18 @@ public class DoubletonListTest extends AbstractFixedSizeListTest {
 		transform(list, string -> string.toUpperCase());
 
 		assertEquals(Arrays.asList("FIRST", "SECOND"), list);
+
+		ListIterator<String> it = list.listIterator(2);
+
+		assertFalse(it.hasNext());
+		assertTrue(it.hasPrevious());
+
+		assertThrows(IllegalStateException.class, () -> it.set("second"));
+
+		assertEquals("SECOND", it.previous());
+
+		it.set("second");
+
+		assertEquals(Arrays.asList("FIRST", "second"), list);
 	}
 }

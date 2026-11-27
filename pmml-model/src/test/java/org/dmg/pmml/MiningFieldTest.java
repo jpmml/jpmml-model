@@ -36,6 +36,21 @@ public class MiningFieldTest extends SchemaUpdateTest {
 	}
 
 	@Test
+	public void transformUsageType() throws Exception {
+		byte[] latest = ("<MiningField xmlns=\"" + Version.PMML_4_4.getNamespaceURI() + "\" name=\"y\" usageType=\"target\"/>").getBytes("UTF-8");
+
+		checkUsageType(latest, "target");
+
+		byte[] latestToPMML42 = downgrade(latest, Version.PMML_4_2);
+
+		checkUsageType(latestToPMML42, "target");
+
+		byte[] latestToPMML41 = downgrade(latest, Version.PMML_4_1);
+
+		checkUsageType(latestToPMML41, "predicted");
+	}
+
+	@Test
 	public void unmarshal() throws Exception {
 		checkImportance(-100, "-100");
 
@@ -56,6 +71,13 @@ public class MiningFieldTest extends SchemaUpdateTest {
 
 		assertEquals(invalidValueTreatment, DOMUtil.getAttributeValue(node, "invalidValueTreatment"));
 		assertArrayEquals(invalidValueReplacement, DOMUtil.getExtensionAttributeValues(node, "invalidValueReplacement"));
+	}
+
+	static
+	private void checkUsageType(byte[] bytes, String usageType) throws Exception {
+		Node node = DOMUtil.selectNode(bytes, "/:MiningField");
+
+		assertEquals(usageType, DOMUtil.getAttributeValue(node, "usageType"));
 	}
 
 	static

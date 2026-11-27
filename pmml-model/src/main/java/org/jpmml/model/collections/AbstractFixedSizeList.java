@@ -72,6 +72,8 @@ public class AbstractFixedSizeList<E> extends AbstractCollection<E> implements L
 
 			private int cursor = index;
 
+			private int lastIndex = -1;
+
 
 			@Override
 			public int nextIndex(){
@@ -92,6 +94,7 @@ public class AbstractFixedSizeList<E> extends AbstractCollection<E> implements L
 					E next = get(i);
 
 					this.cursor = (i + 1);
+					this.lastIndex = i;
 
 					return next;
 				} catch(IndexOutOfBoundsException ioobe){
@@ -118,6 +121,7 @@ public class AbstractFixedSizeList<E> extends AbstractCollection<E> implements L
 					E previous = get(i);
 
 					this.cursor = i;
+					this.lastIndex = i;
 
 					return previous;
 				} catch(IndexOutOfBoundsException ioobe){
@@ -132,9 +136,12 @@ public class AbstractFixedSizeList<E> extends AbstractCollection<E> implements L
 
 			@Override
 			public void set(E element){
-				int i = (this.cursor - 1);
 
-				AbstractFixedSizeList.this.set(i, element);
+				if(this.lastIndex < 0){
+					throw new IllegalStateException();
+				}
+
+				AbstractFixedSizeList.this.set(this.lastIndex, element);
 			}
 
 			@Override
