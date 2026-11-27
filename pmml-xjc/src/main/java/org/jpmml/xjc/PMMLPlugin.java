@@ -766,6 +766,9 @@ public class PMMLPlugin extends ComplexPlugin {
 			case "RadialBasisKernel":
 			case "SigmoidKernel":
 				return name + "Type";
+			// text
+			case "TextModelSimilarity":
+				return "TextModelSimiliarity";
 			// time_series
 			case "TrendExpoSmooth":
 				return "Trend_ExpoSmooth";

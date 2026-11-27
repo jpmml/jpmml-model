@@ -3673,6 +3673,12 @@ Copyright (c) 2014 Villu Ruusmann
 			<annox:annotateProperty>org.jpmml.model.annotations.Added(value = org.dmg.pmml.Version.PMML_4_0, removable = true)</annox:annotateProperty>
 		</jaxb:bindings>
 
+		<jaxb:bindings node="//xsd:element[@name='TextModel']/xsd:complexType/xsd:sequence/xsd:element[@ref='TextModelSimiliarity']">
+			<jaxb:property
+				name="textModelSimilarity"
+			/>
+		</jaxb:bindings>
+
 		<jaxb:bindings node="//xsd:element[@name='TextModelNormalization']/xsd:complexType">
 			<jpmml-model:subpackage
 				name="text"
@@ -3698,6 +3704,9 @@ Copyright (c) 2014 Villu Ruusmann
 		</jaxb:bindings>
 
 		<jaxb:bindings node="//xsd:element[@name='TextModelSimiliarity']/xsd:complexType">
+			<jaxb:class
+				name="TextModelSimilarity"
+			/>
 			<jpmml-model:subpackage
 				name="text"
 			/>
